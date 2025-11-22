@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>📊 Дашборд IT-проектов 2025</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-alt: #020617;
+      --card: #020617;
+      --border: #1f2937;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --success: #4ade80;
+      --warning: #facc15;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.85);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 45%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px clamp(16px, 4vw, 40px);
+    }
+    .page { max-width: 1320px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 32px);
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .pill {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 900px) {
+      .summary-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 600px) {
+      .summary-grid { grid-template-columns: minmax(0,1fr); }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #111827 0, #020617 60%);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+    .card-inner { position: relative; z-index: 1; }
+    .card-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .card-value {
+      font-size: 22px;
+      font-weight: 600;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .card-value .suffix { font-size: 13px; color: var(--muted); }
+    .card-trend {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .filters, .add-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      backdrop-filter: blur(18px);
+    }
+    .filters-group, .add-form-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1 1 auto;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 140px;
+    }
+    .field label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    select, input[type="text"], input[type="date"] {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      padding: 6px 10px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    select:focus, input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+
+    .filters-actions, .add-form-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+    button {
+      border-radius: var(--radius-pill);
+      border: none;
+      font-size: 13px;
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      color: #0b1020;
+      font-weight: 600;
+      box-shadow: 0 8px 30px rgba(34, 197, 94, 0.7);
+    }
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--muted);
+      border: 1px solid rgba(75, 85, 99, 0.8);
+    }
+    .btn-danger {
+      background: rgba(127, 29, 29, 0.9);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.9);
+    }
+
+    .table-wrapper {
+      background: rgba(15, 23, 42, 0.98);
+      border-radius: 22px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+    .table-scroll { max-height: 60vh; overflow: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 960px;
+      font-size: 13px;
+    }
+    thead {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #020617;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      background: #020617;
+    }
+    tbody tr:nth-child(even) { background: rgba(15, 23, 42, 0.85); }
+    tbody tr:hover { background: rgba(17, 24, 39, 0.92); }
+    .col-id { width: 36px; text-align: center; color: var(--muted); }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .tag-priority-high {
+      border-color: rgba(248, 113, 113, 0.9);
+      background: rgba(248, 113, 113, 0.08);
+      color: #fecaca;
+    }
+    .tag-priority-medium {
+      border-color: rgba(253, 224, 71, 0.9);
+      background: rgba(253, 224, 71, 0.08);
+      color: #fef3c7;
+    }
+    .tag-priority-low {
+      border-color: rgba(96, 165, 250, 0.9);
+      background: rgba(96, 165, 250, 0.08);
+      color: #bfdbfe;
+    }
+    .tag-status {
+      border-color: rgba(56, 189, 248, 0.8);
+      background: rgba(56, 189, 248, 0.06);
+      color: #bae6fd;
+    }
+    .tag-category {
+      border-color: rgba(156, 163, 175, 0.9);
+      background: rgba(17, 24, 39, 0.8);
+      color: #e5e7eb;
+    }
+
+    .progress-bar {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(31, 41, 55, 0.9);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-bar-inner {
+      position: absolute;
+      inset: 0;
+      transform-origin: left;
+      transform: scaleX(0.3);
+      background: linear-gradient(90deg, #facc15, #22c55e);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.8);
+    }
+    .progress-label {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+    .table-footer {
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #020617;
+    }
+    .badge-small {
+      font-size: 11px;
+      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <h1>📊 Дашборд IT-проектов 2025</h1>
+        <div class="subtitle">
+          <span>RICE / ICE, статусы, команды, заказчики</span>
+          <span class="pill">PM: Екатерина Симонова</span>
+        </div>
+      </div>
+      <div class="subtitle">
+        <span class="badge" id="badge-summary">Загружаем портфель…</span>
+      </div>
+    </header>
+
+    <section class="summary-grid">
+      <article class="card">
+        <div class="card-inner">
+          <div class="card-label">Портфель</div>
+          <div class="card-value"><span id="kpi-total">0</span><span class="suffix">проектов</span></div>
+          <div class="card-trend" id="kpi-active-text">В работе: —</div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-inner">
+          <div class="card-label">Приоритет</div>
+          <div class="card-value">
+            <span id="kpi-high">0</span><span class="suffix">🔥 высокий</span>
+          </div>
+          <div class="card-trend">
+            ⚡ <span id="kpi-medium">0</span> • 🔷 <span id="kpi-low">0</span>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-inner">
+          <div class="card-label">Статусы</div>
+          <div class="card-value">
+            <span id="kpi-done">0</span><span class="suffix">завершено</span>
+          </div>
+          <div class="card-trend">
+            ⏸ Заморожено: <span id="kpi-frozen">0</span>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-inner">
+          <div class="card-label">Сохранение</div>
+          <div class="card-trend">
+            ✏️ Добавления сохраняются в браузере (localStorage)
+          </div>
+          <div class="card-trend">
+            ⬇️ Можно выгрузить JSON/CSV и сбросить до исходного реестра
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="filters">
+      <div class="filters-group">
+        <div class="field">
+          <label for="filter-team">Команда</label>
+          <input id="filter-team" type="text" placeholder="КОТО / ОАБП / ОСБП…" />
+        </div>
+        <div class="field">
+          <label for="filter-priority">Приоритет</label>
+          <select id="filter-priority">
+            <option value="">Все</option>
+            <option value="🔥 ВЫСОКИЙ">🔥 ВЫСОКИЙ</option>
+            <option value="⚡ СРЕДНИЙ">⚡ СРЕДНИЙ</option>
+            <option value="🔷 НИЗКИЙ">🔷 НИЗКИЙ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-status">Статус</label>
+          <input id="filter-status" type="text" placeholder="Разработка / Заморожен…" />
+        </div>
+        <div class="field" style="min-width:200px;">
+          <label for="search">Поиск</label>
+          <input id="search" type="text" placeholder="Название, ответственный, заказчик…" />
+        </div>
+      </div>
+      <div class="filters-actions">
+        <button class="btn-primary" id="btn-apply">🔍 Фильтровать</button>
+        <button class="btn-ghost" id="btn-reset">♻️ Сбросить фильтры</button>
+      </div>
+    </section>
+
+    <section class="add-form">
+      <div class="add-form-group">
+        <div class="field">
+          <label for="add-name">Новый проект</label>
+          <input id="add-name" type="text" placeholder="Название проекта" />
+        </div>
+        <div class="field">
+          <label for="add-owner">Ответственный</label>
+          <input id="add-owner" type="text" placeholder="ФИО" />
+        </div>
+        <div class="field">
+          <label for="add-team">Команда</label>
+          <input id="add-team" type="text" placeholder="КОТО / ОАБП…" />
+        </div>
+        <div class="field">
+          <label for="add-priority">Приоритет</label>
+          <select id="add-priority">
+            <option value="">—</option>
+            <option value="🔥 ВЫСОКИЙ">🔥 ВЫСОКИЙ</option>
+            <option value="⚡ СРЕДНИЙ">⚡ СРЕДНИЙ</option>
+            <option value="🔷 НИЗКИЙ">🔷 НИЗКИЙ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="add-status">Статус</label>
+          <input id="add-status" type="text" placeholder="Напр.: Инициация" />
+        </div>
+        <div class="field">
+          <label for="add-start">Старт</label>
+          <input id="add-start" type="date" />
+        </div>
+        <div class="field">
+          <label for="add-end">Окончание</label>
+          <input id="add-end" type="date" />
+        </div>
+      </div>
+      <div class="add-form-actions">
+        <button class="btn-primary" id="btn-add">➕ Добавить проект</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+          <button class="btn-ghost" id="btn-export-json">⬇️ JSON</button>
+          <button class="btn-ghost" id="btn-export-csv">⬇️ CSV</button>
+          <button class="btn-danger" id="btn-reset-storage">🧨 Сбросить мои изменения</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="table-wrapper">
+      <div class="table-scroll">
+        <table id="projects-table">
+          <thead>
+            <tr>
+              <th class="col-id">№</th>
+              <th>Проект</th>
+              <th>Ответственный</th>
+              <th>Команда / Заказчик</th>
+              <th>Сроки</th>
+              <th>Приоритет</th>
+              <th>RICE / ICE</th>
+              <th>Категория</th>
+              <th>Статус</th>
+              <th>Готовность</th>
+              <th>Успех</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <div class="badge-small">Показано: <span id="visible-counter">0</span></div>
+        <div class="badge-small">Изменения сохраняются локально в этом браузере</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    window.initialProjects = [{"id": "1", "num": "1", "name": "Создание единого информационного поля в формате WIKI", "owner": "Орлов Д.", "team": "КОТО", "customer": "Скобов А.", "start": "22.09.2025", "end": "30.11.2025", "priority": "🔷 НИЗКИЙ", "rice": "🔥", "ice": "⭐⭐", "category": "📚 Документооборот", "status": "Разработка", "progress": "🟠 50%", "success": "📋 Индивидуальные"}, {"id": "2", "num": "2", "name": "Проект по обновлению парка ТСД", "owner": "Смирнов И.", "team": "КОТО", "customer": "Скобов А.", "start": "08.09.2025", "end": "31.10.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥", "ice": "⭐", "category": "🔄 Модернизация", "status": "Тестирование", "progress": "🟡 80%", "success": "🎯 Цели + Бюджет"}, {"id": "3", "num": "3", "name": "Развёртывание нового Active Directory", "owner": "Шнипов Н.", "team": "КОТО", "customer": "Скобов А.", "start": "08.09.2025", "end": "31.12.2025", "priority": "🔷 НИЗКИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "🚀 Инфраструктура", "status": "📋 Планирование", "progress": "🟠 40%", "success": "⏱️ Сроки + Качество"}, {"id": "4", "num": "4", "name": "Внедрение ЛМЧЗ", "owner": "Рыжков А., Пристинский В.", "team": "КОТО", "customer": "Скобов А.", "start": "01.10.2025", "end": "31.12.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥", "ice": "⭐⭐⭐", "category": "💼 Бизнес-системы", "status": "Проектирование", "progress": "🔴 30%", "success": "⏱️ Сроки + Качество"}, {"id": "5", "num": "5", "name": "Проект повышения НДС-22%: Цифровая Готовность", "owner": "Смирнов И.", "team": "КОТО", "customer": "Скобов А.", "start": "01.10.2025", "end": "31.12.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "🚀 Инфраструктура", "status": "📋 Планирование", "progress": "🔴 10%", "success": "⏱️ Сроки + Качество"}, {"id": "6", "num": "6", "name": "Data Matrix: Умные Подсказки КСО", "owner": "Пристинский В. ", "team": "КОТО", "customer": "Некрасова Е.", "start": "23.10.2025", "end": "30.11.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Разработка", "progress": "🔴 30%", "success": "⏱️ Сроки + Качество"}, {"id": "7", "num": "7", "name": "Комплексное обновление парка весов.", "owner": "Федоров И., Новиков Е.", "team": "КОТО", "customer": "Скобов А.", "start": "01.10.2025", "end": "30.03.2026", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "🚀 Инфраструктура", "status": "📋 Планирование", "progress": "🔴 20%", "success": "🎯 Цели + Бюджет"}, {"id": "8", "num": "8", "name": "Оnline видеотрансляции производства", "owner": "Алеев Т.", "team": "КОТО", "customer": "Чорняк Т.", "start": "15.10.2025", "end": "31.10.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐", "category": "💼 Бизнес-системы", "status": "Разработка", "progress": "🔴 30%", "success": "⏱️ Сроки + Качество"}, {"id": "9", "num": "9", "name": "Set Loyalty", "owner": "Рыжков А.", "team": "КОТО", "customer": "Москаленко Д.", "start": "15.10.2025", "end": "30.11.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐", "category": "💼 Бизнес-системы", "status": "Разработка", "progress": "🟠 40%", "success": "🎯 Цели + Бюджет"}, {"id": "10", "num": "10", "name": "Ночные магазины: масштабирование функций (комплекс доработок).", "owner": "Черногузова С.", "team": "КОТО", "customer": "Некрасова Е.", "start": "01.10.2025", "end": "14.11.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "🚀 Инфраструктура", "status": "Тестирование", "progress": "🟠 60%", "success": "🎯 Цели + Бюджет"}, {"id": "11", "num": "11", "name": "ЭП для инженеров", "owner": "Нойкин А.", "team": "КОТО", "customer": "Скобов А.", "start": "21.10.2025", "end": "31.12.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥", "ice": "⭐⭐", "category": "📋 Общие", "status": "Проектирование", "progress": "🔴 30%", "success": "📋 Индивидуальные"}, {"id": "12", "num": "12", "name": "Актуализация всех ключей и лицензий по 1С + тестовые и боевые сервера", "owner": "Черногузова С.", "team": "КОТО", "customer": "Скобов А.", "start": "01.10.2025", "end": "31.10.2025", "priority": "🔷 НИЗКИЙ", "rice": "🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Разработка", "progress": "🟠 40%", "success": "⏱️ Сроки + Качество"}, {"id": "13", "num": "13", "name": "1С-ERP - ускорение закрытия 1С", "owner": "Бикасов И.", "team": "КОТО", "customer": "Скобов А.", "start": "01.09.2025", "end": "30.11.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "🚀 Инфраструктура", "status": "📋 Планирование", "progress": "🔴 20%", "success": "⏱️ Сроки + Качество"}, {"id": "14", "num": "13", "name": "Перенос всех инструкций в единое пространство.", "owner": "Грунич Е.", "team": "ОТП", "customer": "Кознев В. ", "start": "01.11.2025", "end": "30.11.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥", "ice": "⭐⭐", "category": "📚 Документооборот", "status": "Проектирование", "progress": "🔴 30%", "success": "📋 Индивидуальные"}, {"id": "15", "num": "14", "name": "Чат поддержка, внедрение. Разработка бота + ПО для операторов", "owner": "Кознев В.", "team": "ОТП", "customer": "Кознев В. ", "start": "01.10.2025", "end": "31.10.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Проектирование", "progress": "🟠 40%", "success": "📋 Индивидуальные"}, {"id": "16", "num": "15", "name": "Все предприятия группы компаний через СД работают, единая...", "owner": "Грунич Е.", "team": "ОТП", "customer": "Кознев В. ", "start": "01.11.2025", "end": "30.11.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Проектирование", "progress": "🔴 30%", "success": "📋 Индивидуальные"}, {"id": "17", "num": "16", "name": "Внедрение ИИ и нулевой ЛТП для чатов, решение типовых запросов без привлечения оператора.", "owner": "Кознев В.", "team": "ОТП", "customer": "Кознев В. ", "start": "01.11.2025", "end": "31.12.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Проектирование", "progress": "🔴 30%", "success": "✅ Стандартные"}, {"id": "18", "num": "17", "name": "Формирование дашбордов через Datalens", "owner": "Кознев В.", "team": "ОТП", "customer": "Кознев В. ", "start": "01.11.2025", "end": "30.11.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "📚 Документооборот", "status": "📋 Планирование", "progress": "🔴 30%", "success": "✅ Стандартные"}, {"id": "19", "num": "18", "name": "Заказ справок в бухгалтерии", "owner": "Кобякова К.", "team": "ОСБП", "customer": "Гуськова А.", "start": "19.08.2025", "end": "15.09.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "📚 Документооборот", "status": "Закрытие", "progress": " 🟢 100%", "success": "✅ Стандартные"}, {"id": "20", "num": "21", "name": "Ввод новой должности", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Парамонова О.", "start": "01.11.2025", "end": "30.11.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Разработка", "progress": "🟠 50%", "success": "📋 Индивидуальные"}, {"id": "21", "num": "22", "name": "Корректировка ш.р.", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Гуськова А.", "start": "01.12.2025", "end": "31.12.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "⚡ Автоматизация", "status": "Разработка", "progress": "🟠 50%", "success": "📋 Индивидуальные"}, {"id": "22", "num": "23", "name": "Разработка ДИ", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Гуськова А.", "start": "01.12.2025", "end": "31.12.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "⚡ Автоматизация", "status": "Разработка", "progress": "🟠 50%", "success": "📋 Индивидуальные"}, {"id": "23", "num": "24", "name": "Подбор кандидата рабочие специальности", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Парамонова О.", "start": "22.09.2025", "end": "10.11.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "⚡ Автоматизация", "status": "Тестирование", "progress": "🟠 50%", "success": "📋 Индивидуальные"}, {"id": "24", "num": "25", "name": "Подбор кандидата специалисты/руководители", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Гуськова А.", "start": "22.09.2025", "end": "11.11.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Внедрение", "progress": "🟢 90%", "success": "📋 Индивидуальные"}, {"id": "25", "num": "26", "name": "Проверка кандидата", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Гуськова А.", "start": "22.09.2025", "end": "11.11.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Внедрение", "progress": "🟢 90%", "success": "📋 Индивидуальные"}, {"id": "26", "num": "27", "name": "Мед.осмотр", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Парамонова О.", "start": "22.09.2025", "end": "11.11.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Внедрение", "progress": "🟢 90%", "success": "📋 Индивидуальные"}, {"id": "27", "num": "28", "name": "Трудоустройство кандидата", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Парамонова О.", "start": "22.09.2025", "end": "11.11.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Внедрение", "progress": "🟢 90%", "success": "📋 Индивидуальные"}, {"id": "28", "num": "29", "name": "Увеличение единиц в существующей должности", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Парамонова О.", "start": "22.09.2025", "end": "11.11.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Внедрение", "progress": "🟢 90%", "success": "📋 Индивидуальные"}, {"id": "29", "num": "30", "name": "Запросы на изменение з/п", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Гуськова А.", "start": "01.11.2025", "end": "15.12.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Проектирование", "progress": "🟠 50%", "success": "📋 Индивидуальные"}, {"id": "30", "num": "31", "name": "Формирование штата согласно пл.численности", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Гуськова А.", "start": "22.09.2025", "end": "31.10.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "⚡ Автоматизация", "status": "Проектирование", "progress": "🟠 50%", "success": "📋 Индивидуальные"}, {"id": "31", "num": "32", "name": "База партнеров по франшизе", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Карпова Е.", "start": "23.09.2025", "end": "10.11.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Внедрение", "progress": "🟢 90%", "success": "📋 Индивидуальные"}, {"id": "32", "num": "33", "name": "Согласование договорв КУБ", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Трещева К.", "start": "14.08.2025", "end": "25.08.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Внедрение", "progress": "🟠 50%", "success": "📋 Индивидуальные"}, {"id": "33", "num": "36", "name": "Отработка запросов на отработку Тех.оценок вход.сырья и материалов", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Макарченко С.", "start": "17.12.2024", "end": "30.03.2026", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐", "category": "⚡ Автоматизация", "status": "Закрытие", "progress": "🟢 90%", "success": "📋 Индивидуальные"}, {"id": "34", "num": "37", "name": "Разработка площадки для электронных торгов по закупке сырья", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Манузина М.", "start": "22.09.2025", "end": "28.10.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Заморожен", "progress": "🟡80%", "success": "📋 Индивидуальные"}, {"id": "35", "num": "", "name": "Заказ справок в бухгалтерии партнер ИП Левчукова", "owner": "Кобякова К.", "team": "ОСБП", "customer": "Левчукова И.", "start": "28.10.2025", "end": "10.11.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Проектирование", "progress": "🔴 20%", "success": "📋 Индивидуальные"}, {"id": "36", "num": "38", "name": "Ввод новинки К-М этап мрп", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Артемьева А.", "start": "23.10.2025", "end": "31.12.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Проектирование", "progress": "🔴 20%", "success": "📋 Индивидуальные"}, {"id": "37", "num": "39", "name": "Ввод новинки К-М этап тестирования", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Артемьева А.", "start": "10.11.2025", "end": "31.1.2026", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "⚡ Автоматизация", "status": "📋 Планирование", "progress": "🔴 10%", "success": "📋 Индивидуальные"}, {"id": "38", "num": "40", "name": "Ввод новинки К-М этап масштабирвоания", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Артемьева А.", "start": "30.01.2026", "end": "10.2.2026", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "⚡ Автоматизация", "status": "📋 Планирование", "progress": "🔴 10%", "success": "📋 Индивидуальные"}, {"id": "39", "num": "38", "name": "Запуск пилота ЭДО (малая партия, первый партнёр)", "owner": "", "team": "ОАБП", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "", "rice": "", "ice": "", "category": "⚡ Автоматизация", "status": "Закрытие", "progress": "🟢 100%", "success": "📋 Индивидуальные"}, {"id": "40", "num": "39", "name": "Завершение переноса доработок УТ на тестовую копию базы", "owner": "", "team": "ОАБП", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "🔄 В РАБОТЕ", "progress": "🔴 3%", "success": "📋 Индивидуальные"}, {"id": "41", "num": "40", "name": "Инвентаризация оборудования для маркировки (Честный ЗНАК)", "owner": "", "team": "ОАБП", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "🔄 В РАБОТЕ", "progress": "🔴 3%", "success": "📋 Индивидуальные"}, {"id": "42", "num": "41", "name": "Начало эксперимента по интеграции с платформой ЧЗ (с 01.10)", "owner": "", "team": "ОАБП", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "🔄 В РАБОТЕ", "progress": "🔴 3%", "success": "📋 Индивидуальные"}, {"id": "43", "num": "42", "name": "Участие в Infostart Tech Event (9–11 октября, СПб)", "owner": "", "team": "ОАБП", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "🔄 В РАБОТЕ", "progress": "🔴 3%", "success": "📋 Индивидуальные"}, {"id": "44", "num": "43", "name": "Проверка и финализация карты ПО (финальный Google Doc)", "owner": "", "team": "ОАБП", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "🔄 В РАБОТЕ", "progress": "🔴 3%", "success": "📋 Индивидуальные"}, {"id": "45", "num": "44", "name": "Решение о целесообразности внедрения безналичных платежей в общепите", "owner": "", "team": "ОАБП", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "🔄 В РАБОТЕ", "progress": "🔴 3%", "success": "📋 Индивидуальные"}, {"id": "46", "num": "45", "name": "Разработка микросервиса «Фестиваль» (касса для мероприятий)", "owner": "", "team": "ОАБП", "customer": "", "start": "01.11.2025", "end": "30.11.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "47", "num": "46", "name": "Запуск прототипа электронного журнала для грилей", "owner": "", "team": "ОАБП", "customer": "", "start": "01.11.2025", "end": "30.11.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "48", "num": "47", "name": "Исследование и выбор инструментов 1С для аналитиков", "owner": "", "team": "ОАБП", "customer": "", "start": "01.11.2025", "end": "30.11.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "49", "num": "48", "name": "Подготовка дорожной карты модернизации Честного Знака", "owner": "", "team": "ОАБП", "customer": "", "start": "01.11.2025", "end": "30.11.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "50", "num": "49", "name": "Формирование мобильной команды универсалов", "owner": "", "team": "ОАБП", "customer": "", "start": "01.11.2025", "end": "30.11.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "51", "num": "50", "name": "Актуализация и обновление формата внутреннего обучения", "owner": "", "team": "ОАБП", "customer": "", "start": "01.11.2025", "end": "30.11.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "52", "num": "51", "name": "Подготовка к опытно-промышленной эксплуатации ERP/УТ/ЭДО", "owner": "", "team": "ОАБП", "customer": "", "start": "01.12.2025", "end": "31.12.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "53", "num": "52", "name": "Подготовка и запуск внутренних практик по обучению (вместо онлайн-курсов)", "owner": "", "team": "ОАБП", "customer": "", "start": "01.12.2025", "end": "31.12.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "54", "num": "53", "name": "Завершение мероприятий по взаимодействию с поставщиками в рамках Честного Знака", "owner": "", "team": "ОАБП", "customer": "", "start": "01.12.2025", "end": "31.12.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "55", "num": "54", "name": "Итоговый анализ всех экспериментальных и внутренних проектов за квартал", "owner": "", "team": "ОАБП", "customer": "", "start": "01.12.2025", "end": "31.12.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "56", "num": "55", "name": "Гриль: запуск проекта, первичная эксплуатация и сбор обратной связи; фиксация дефектов/улучшений.", "owner": "Лебедев В. ", "team": "Разработка", "customer": "Куксаченко К.", "start": "19.08.2025", "end": "30.11.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "💼 Бизнес-системы", "status": "Внедрение", "progress": "🟡 80%", "success": "🎯 Цели + Бюджет"}, {"id": "57", "num": "56", "name": "Фудкорт‑терминал: опытная эксплуатация, интеграции с кассой и процессами фронта; чек‑листы приёмки.", "owner": "", "team": "Разработка", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "🔄 В РАБОТЕ", "progress": "🔴 3%", "success": "📋 Индивидуальные"}, {"id": "58", "num": "57", "name": "Страница «Обучение»: релиз и наполнение контентом, сбор NPS/обратной связи внутри «статосферы».", "owner": "", "team": "Разработка", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "🔄 В РАБОТЕ", "progress": "🔴 3%", "success": "📋 Индивидуальные"}, {"id": "59", "num": "58", "name": "«Статосфера»: проверка новых витрин/метрик (оборачиваемость, остатки, скидки, бонусы), корректность уведомлений/дайджестов.", "owner": "", "team": "Разработка", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "🔄 В РАБОТЕ", "progress": "🔴 3%", "success": "📋 Индивидуальные"}, {"id": "60", "num": "59", "name": "Личный кабинет фермера ", "owner": "", "team": "Разработка", "customer": "", "start": "01.11.2025", "end": "31.04.2026", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥", "ice": "", "category": "📋 Общие", "status": "🔄 Инициация", "progress": "", "success": ""}, {"id": "61", "num": "60", "name": "Приложение курьеров: мониторинг KPI (время доставки, подтверждение доставок), формализация SLA и процедур эскалации, релиз 1.0.1.", "owner": "", "team": "Разработка", "customer": "", "start": "01.11.2025", "end": "30.11.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "62", "num": "61", "name": "Микромаркеты: пилот на ограниченных точках (карта лояльности + видео), метрики аптайма/конверсии/инцидентов.", "owner": "", "team": "Разработка", "customer": "", "start": "01.11.2025", "end": "30.11.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "63", "num": "62", "name": "Ночные магазины: масштабирование функций (боты, онлайн‑чеки, рассылка, удалённое управление, голосовой вызов сервиса), отчётность и ретро.", "owner": "", "team": "Разработка", "customer": "", "start": "01.11.2025", "end": "30.11.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "64", "num": "63", "name": "«Статосфера»: дашборды интернет‑магазина и лояльности в эксплуатацию; корректировки по обратной связи.", "owner": "", "team": "Разработка", "customer": "", "start": "01.11.2025", "end": "30.11.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "65", "num": "64", "name": "Гриль и фудкорт‑терминал: стабилизация, закрытие дефектов, пост‑релизные метрики эффекта; план доработок на первый квартал.", "owner": "", "team": "Разработка", "customer": "", "start": "01.12.2025", "end": "31.12.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "66", "num": "65", "name": "Микромаркеты: решение о масштабировании в  2026, план закупок/монтажа и SLA поддержки.", "owner": "", "team": "Разработка", "customer": "", "start": "01.12.2025", "end": "31.12.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "67", "num": "66", "name": "Курьеры: релиз 1.1 (улучшения по трекингу/отчётности) и финальный отчёт по KPI.", "owner": "", "team": "Разработка", "customer": "", "start": "01.12.2025", "end": "31.12.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "68", "num": "67", "name": "«Статосфера»: техническая донастройка уведомлений и NPS; итоговые дайджесты (месяц/квартал).", "owner": "", "team": "Разработка", "customer": "", "start": "01.12.2025", "end": "31.12.2025", "priority": "", "rice": "", "ice": "", "category": "📋 Общие", "status": "📋 СТАТУС", "progress": "🔴 0%", "success": "📋 Индивидуальные"}, {"id": "69", "num": "68", "name": "Централизованное управление всеми экранами на территории производства", "owner": "Расторгуев А. ", "team": "Разработка", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "📋 Общие", "status": "Разработка", "progress": "🟠 40%", "success": "✅ Стандартные"}, {"id": "70", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "71", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "72", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "73", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "74", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "75", "num": "", "name": "Завершенные проекты ✅", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "76", "num": "№", "name": "Название проекта", "owner": "Ответственный", "team": "Команды", "customer": "", "start": "Дата начала", "end": "Дата окончания", "priority": "🎯 Приоритет", "rice": "🔥 RICE", "ice": "⭐ ICE", "category": "📁 Категория", "status": "🎬 Статус", "progress": "📊 Готовность", "success": "🏆 Успех"}, {"id": "77", "num": "1", "name": "Визитка инженеров‑электроников", "owner": "Федоров И.", "team": "КОТО", "customer": "", "start": "24.09.2025", "end": "24.09.2025", "priority": "🔷 НИЗКИЙ", "rice": "🔥", "ice": "⭐", "category": "📋 Общие", "status": "Завершен", "progress": " 🟢 100%", "success": "🎯 Цели + Бюджет"}, {"id": "78", "num": "2", "name": "Обновление мини‑склада АБК‑3", "owner": "Новиков Е.", "team": "КОТО", "customer": "", "start": "10.09.2025", "end": "25.09.2025", "priority": "🔷 НИЗКИЙ", "rice": "🔥", "ice": "⭐", "category": "🔄 Модернизация", "status": "Завершен", "progress": " 🟢 100%", "success": "🎯 Цели + Бюджет"}, {"id": "79", "num": "3", "name": "Разбор и списание оборудования со склада + ввод правил для ТТ и офиса", "owner": "Новиков Е.", "team": "КОТО", "customer": "", "start": "08.09.2025", "end": "17.09.2025", "priority": "🔷 НИЗКИЙ", "rice": "🔥", "ice": "⭐", "category": "📋 Общие", "status": "Завершен", "progress": " 🟢 100%", "success": "🎯 Цели + Бюджет"}, {"id": "80", "num": "4", "name": "Обновление ККТ + личный кабинет и контроль ФН", "owner": "Смирнов И.", "team": "КОТО", "customer": "", "start": "01.08.2025", "end": "17.09.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "🔄 Модернизация", "status": "Завершен", "progress": " 🟢 100%", "success": "⏱️ Сроки + Качество"}, {"id": "81", "num": "5", "name": "Кулинарная Лавка Лес", "owner": "Нойкин А.", "team": "КОТО", "customer": "", "start": "01.06.2025", "end": "23.09.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "📋 Общие", "status": "Завершен", "progress": " 🟢 100%", "success": "🎯 Цели + Бюджет"}, {"id": "82", "num": "6", "name": "Завод Красноярска -- Переезд РЦ (1 этап и далее)", "owner": "Алеев Т.", "team": "КОТО", "customer": "", "start": "01.08.2025", "end": "09.10.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "🔄 Модернизация", "status": "Завершен", "progress": " 🟢 100%", "success": "⏱️ Сроки + Качество"}, {"id": "83", "num": "7", "name": "Автоматизация оплаты кофе ", "owner": "Черногузова С.", "team": "КОТО", "customer": "", "start": "23.09.2025", "end": "10.10.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Завершен", "progress": " 🟢 100%", "success": "✅ Стандартные"}, {"id": "84", "num": "19", "name": "Оплата счета КУБ", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Трещева К.", "start": "17.09.2025", "end": "06.10.2025", "priority": "⚡ СРЕДНИЙ", "rice": "", "ice": "", "category": "⚡ Автоматизация", "status": "Завершен", "progress": "🟢 100%", "success": "📋 Индивидуальные"}, {"id": "85", "num": "20", "name": "Согласование договора ООО Волков (интеграция с контуром, внедрение ИИ, формирвоание ЭБД на портале Битры)", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Гуськова А.", "start": "22.09.2025", "end": "31.12.2025", "priority": "⚡ СРЕДНИЙ", "rice": "", "ice": "", "category": "⚡ Автоматизация", "status": "Завершен", "progress": "🟢 100%", "success": "📋 Индивидуальные"}, {"id": "86", "num": "34", "name": "Отработка обращений по соц.политике", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Кознева К.", "start": "24.06.2025", "end": "29.08.2005", "priority": "⚡ СРЕДНИЙ", "rice": "", "ice": "", "category": "⚡ Автоматизация", "status": "Завершен", "progress": "🟢 90%", "success": "📋 Индивидуальные"}, {"id": "87", "num": "35", "name": "Отработка заказов на покупку ТМЦ", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Вадяева Т.", "start": "17.01.2025", "end": "15.11.2025", "priority": "⚡ СРЕДНИЙ", "rice": "", "ice": "", "category": "⚡ Автоматизация", "status": "Завершен", "progress": "🟢 90%", "success": "📋 Индивидуальные"}, {"id": "88", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "89", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "90", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "91", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "92", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "93", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "94", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "95", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "96", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "97", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "98", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "99", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "100", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "101", "num": "", "name": "", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "102", "num": "", "name": "Замороженные проекты ❄️", "owner": "", "team": "", "customer": "", "start": "", "end": "", "priority": "", "rice": "", "ice": "", "category": "", "status": "", "progress": "", "success": ""}, {"id": "103", "num": "1", "name": "1С-Розница - новая ", "owner": "Бикасов И.", "team": "КОТО", "customer": "", "start": "01.10.2025", "end": "01.12.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "💼 Бизнес-системы", "status": "Заморожен", "progress": "❄️", "success": "⏱️ Сроки + Качество"}, {"id": "104", "num": "2", "name": "Развёртывание системы инвентаризации оборудования", "owner": "Шнипов Н.", "team": "КОТО", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "🔷 НИЗКИЙ", "rice": "🔥", "ice": "⭐", "category": "🚀 Инфраструктура", "status": "Заморожен", "progress": "❄️", "success": "🎯 Цели + Бюджет"}, {"id": "105", "num": "3", "name": "Развёртывание KSC (Kaspersky Security Center)", "owner": "Шнипов Н.", "team": "КОТО", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "🚀 Инфраструктура", "status": "Заморожен", "progress": "❄️", "success": "⏱️ Сроки + Качество"}, {"id": "106", "num": "4", "name": "Развёртывание нового почтового сервера", "owner": "Шнипов Н.", "team": "КОТО", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "🚀 Инфраструктура", "status": "Заморожен", "progress": "❄️", "success": "⏱️ Сроки + Качество"}, {"id": "107", "num": "5", "name": "Поднятие нового RDP‑сервера", "owner": "Шнипов Н.", "team": "КОТО", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "🚀 Инфраструктура", "status": "Заморожен", "progress": "❄️", "success": "⏱️ Сроки + Качество"}, {"id": "108", "num": "6", "name": "Закупка спецодежды для выездных инженеров и актового зала", "owner": "Нойкин А.", "team": "КОТО", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "🔷 НИЗКИЙ", "rice": "🔥", "ice": "⭐", "category": "📋 Общие", "status": "Заморожен", "progress": "❄️", "success": "🎯 Цели + Бюджет"}, {"id": "109", "num": "7", "name": "Контроль выдачи и состояния инструментов, организация рабочего места для тестирования оборудования.", "owner": "Смирнов И.", "team": "КОТО", "customer": "", "start": "01.10.2025", "end": "31.10.2025", "priority": "🔷 НИЗКИЙ", "rice": "🔥", "ice": "⭐", "category": "📋 Общие", "status": "Заморожен", "progress": "❄️", "success": "🎯 Цели + Бюджет"}, {"id": "110", "num": "8", "name": "Формирование правил по выполнению заявок и контролю (инже...", "owner": "Нойкин А.", "team": "КОТО", "customer": "", "start": "01.10.2025", "end": "30.11.2025", "priority": "🔷 НИЗКИЙ", "rice": "🔥", "ice": "⭐", "category": "📋 Общие", "status": "Заморожен", "progress": "❄️", "success": "🎯 Цели + Бюджет"}, {"id": "111", "num": "9", "name": "Лицензирование SD", "owner": "Шнипов Н.", "team": "КОТО", "customer": "", "start": "01.12.2025", "end": "31.12.2025", "priority": "🔥 ВЫСОКИЙ", "rice": "🔥🔥🔥", "ice": "⭐⭐⭐", "category": "📋 Общие", "status": "Заморожен", "progress": "❄️", "success": "⏱️ Сроки + Качество"}, {"id": "112", "num": "10", "name": "Модернизация актового зала", "owner": "Деев М.", "team": "КОТО", "customer": "", "start": "08.09.2025", "end": "26.09.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "🔄 Модернизация", "status": "Заморожен", "progress": "❄️", "success": "✅ Стандартные"}, {"id": "113", "num": "11", "name": "Оптимизация парка печатающих устройств", "owner": "Деев М.", "team": "КОТО", "customer": "", "start": "25.09.2025", "end": "09.10.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐⭐", "category": "⚡ Автоматизация", "status": "Заморожен", "progress": "❄️", "success": "✅ Стандартные"}, {"id": "114", "num": "12", "name": "Разработка площадки для электронных торгов по закупке сырья", "owner": "Гуськова А.", "team": "ОСБП", "customer": "Манузина М.", "start": "22.09.2025", "end": "28.10.2025", "priority": "⚡ СРЕДНИЙ", "rice": "🔥🔥", "ice": "⭐", "category": "⚡ Автоматизация", "status": "Заморожен", "progress": "🟡80%", "success": "📋 Индивидуальные"}];
+
+    const STORAGE_KEY = "projects-dashboard-2025";
+
+    function loadProjects() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return window.initialProjects.slice();
+    }
+
+    let projects = loadProjects();
+
+    function saveProjects() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+      } catch (e) {
+        console.warn("Не удалось сохранить в localStorage", e);
+      }
+      updateKpi();
+    }
+
+    function parseProgress(progress) {
+      if (!progress) return 0;
+      const match = String(progress).match(/(\d+)%/);
+      return match ? parseInt(match[1], 10) : 0;
+    }
+
+    function renderTable() {
+      const tbody = document.querySelector("#projects-table tbody");
+      tbody.innerHTML = "";
+      const filters = getFilters();
+
+      let visibleCount = 0;
+      projects.forEach(p => {
+        if (!matchesFilters(p, filters)) return;
+
+        const tr = document.createElement("tr");
+
+        const tdId = document.createElement("td");
+        tdId.className = "col-id";
+        tdId.textContent = p.num || p.id || "";
+        tr.appendChild(tdId);
+
+        const tdName = document.createElement("td");
+        tdName.innerHTML = `<div><strong>${p.name || ""}</strong></div>`;
+        tr.appendChild(tdName);
+
+        const tdOwner = document.createElement("td");
+        tdOwner.textContent = p.owner || "";
+        tr.appendChild(tdOwner);
+
+        const tdTeam = document.createElement("td");
+        tdTeam.innerHTML = `<div>${p.team || ""}</div><div style="font-size:11px;color:#9ca3af;">${p.customer || ""}</div>`;
+        tr.appendChild(tdTeam);
+
+        const tdDates = document.createElement("td");
+        tdDates.innerHTML = `<div style="font-size:11px;color:#9ca3af;">${p.start || ""} — ${p.end || ""}</div>`;
+        tr.appendChild(tdDates);
+
+        const tdPriority = document.createElement("td");
+        const pr = p.priority || "";
+        let prClass = "tag";
+        if (pr.includes("🔥")) prClass += " tag-priority-high";
+        else if (pr.includes("⚡")) prClass += " tag-priority-medium";
+        else if (pr.includes("🔷")) prClass += " tag-priority-low";
+        tdPriority.innerHTML = `<span class="${prClass}">${pr}</span>`;
+        tr.appendChild(tdPriority);
+
+        const tdRice = document.createElement("td");
+        tdRice.innerHTML = `<div style="font-size:12px;color:#e5e7eb;">RICE: ${p.rice || "—"}</div><div style="font-size:11px;color:#9ca3af;">ICE: ${p.ice || "—"}</div>`;
+        tr.appendChild(tdRice);
+
+        const tdCategory = document.createElement("td");
+        tdCategory.innerHTML = `<span class="tag tag-category">${p.category || ""}</span>`;
+        tr.appendChild(tdCategory);
+
+        const tdStatus = document.createElement("td");
+        tdStatus.innerHTML = `<span class="tag tag-status">${p.status || ""}</span>`;
+        tr.appendChild(tdStatus);
+
+        const tdProgress = document.createElement("td");
+        const percent = parseProgress(p.progress);
+        tdProgress.innerHTML = `
+          <div class="progress-bar"><div class="progress-bar-inner" style="transform:scaleX(${Math.min(percent/100,1)})"></div></div>
+          <div class="progress-label"><span>${p.progress || ""}</span><span></span></div>
+        `;
+        tr.appendChild(tdProgress);
+
+        const tdSuccess = document.createElement("td");
+        tdSuccess.textContent = p.success || "";
+        tr.appendChild(tdSuccess);
+
+        tbody.appendChild(tr);
+        visibleCount++;
+      });
+
+      document.getElementById("visible-counter").textContent = visibleCount;
+      updateKpi();
+    }
+
+    function getFilters() {
+      return {
+        team: document.getElementById("filter-team").value.trim().toLowerCase(),
+        priority: document.getElementById("filter-priority").value.trim(),
+        status: document.getElementById("filter-status").value.trim().toLowerCase(),
+        query: document.getElementById("search").value.trim().toLowerCase(),
+      };
+    }
+
+    function matchesFilters(p, f) {
+      if (f.team && !(p.team || "").toLowerCase().includes(f.team)) return false;
+      if (f.priority && (p.priority || "") !== f.priority) return false;
+      if (f.status && !(p.status || "").toLowerCase().includes(f.status)) return false;
+
+      if (f.query) {
+        const full = [
+          p.name, p.owner, p.team, p.customer, p.status, p.category, p.priority
+        ].join(" ").toLowerCase();
+        if (!full.includes(f.query)) return false;
+      }
+      return true;
+    }
+
+    function updateKpi() {
+      const total = projects.length;
+      let high = 0, medium = 0, low = 0, done = 0, frozen = 0, active = 0;
+
+      projects.forEach(p => {
+        const pr = p.priority || "";
+        if (pr.includes("🔥")) high++;
+        else if (pr.includes("⚡")) medium++;
+        else if (pr.includes("🔷")) low++;
+
+        const st = (p.status || "").toLowerCase();
+        if (st.includes("заверш")) done++;
+        if (st.includes("заморож")) frozen++;
+        if (st.includes("работ") || st.includes("инициа") || st.includes("планир") || st.includes("проектир")) active++;
+      });
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-high").textContent = high;
+      document.getElementById("kpi-medium").textContent = medium;
+      document.getElementById("kpi-low").textContent = low;
+      document.getElementById("kpi-done").textContent = done;
+      document.getElementById("kpi-frozen").textContent = frozen;
+      document.getElementById("kpi-active-text").textContent = "В работе / инициации: " + active;
+
+      const badge = document.getElementById("badge-summary");
+      if (badge) {
+        badge.textContent = "Проектов в реестре: " + total;
+      }
+    }
+
+    function getNextId() {
+      let maxId = 0;
+      projects.forEach(p => {
+        const n = parseInt(p.id, 10);
+        if (!isNaN(n) && n > maxId) maxId = n;
+      });
+      return String(maxId + 1);
+    }
+
+    function addProject() {
+      const name = document.getElementById("add-name").value.trim();
+      if (!name) {
+        alert("Укажите хотя бы название проекта");
+        return;
+      }
+      const owner = document.getElementById("add-owner").value.trim();
+      const team = document.getElementById("add-team").value.trim();
+      const priority = document.getElementById("add-priority").value.trim();
+      const status = document.getElementById("add-status").value.trim();
+      const start = document.getElementById("add-start").value;
+      const end = document.getElementById("add-end").value;
+
+      const newProj = {
+        id: getNextId(),
+        num: "",
+        name,
+        owner,
+        team,
+        customer: "",
+        start: start ? start.split("-").reverse().join(".") : "",
+        end: end ? end.split("-").reverse().join(".") : "",
+        priority,
+        rice: "",
+        ice: "",
+        category: "",
+        status,
+        progress: "",
+        success: ""
+      };
+
+      projects.push(newProj);
+      saveProjects();
+      renderTable();
+
+      document.getElementById("add-name").value = "";
+      document.getElementById("add-owner").value = "";
+      document.getElementById("add-team").value = "";
+      document.getElementById("add-priority").value = "";
+      document.getElementById("add-status").value = "";
+      document.getElementById("add-start").value = "";
+      document.getElementById("add-end").value = "";
+    }
+
+    function exportFile(type) {
+      let content = "";
+      let filename = "";
+      if (type === "json") {
+        content = JSON.stringify(projects, null, 2);
+        filename = "projects-2025.json";
+      } else if (type === "csv") {
+        const headers = ["id","num","name","owner","team","customer","start","end","priority","rice","ice","category","status","progress","success"];
+        const rows = [headers.join(";")];
+        projects.forEach(p => {
+          const row = headers.map(h => (p[h] || "").replace(/;/g, ",").replace(/\n/g, " "));
+          rows.push(row.join(";"));
+        });
+        content = rows.join("\n");
+        filename = "projects-2025.csv";
+      } else return;
+
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetStorage() {
+      if (!confirm("Сбросить все мои изменения и вернуться к исходному реестру?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      projects = window.initialProjects.slice();
+      renderTable();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("btn-apply").addEventListener("click", e => { e.preventDefault(); renderTable(); });
+      document.getElementById("btn-reset").addEventListener("click", e => {
+        e.preventDefault();
+        document.getElementById("filter-team").value = "";
+        document.getElementById("filter-priority").value = "";
+        document.getElementById("filter-status").value = "";
+        document.getElementById("search").value = "";
+        renderTable();
+      });
+      document.getElementById("search").addEventListener("input", () => renderTable());
+      document.getElementById("btn-add").addEventListener("click", e => { e.preventDefault(); addProject(); });
+      document.getElementById("btn-export-json").addEventListener("click", e => { e.preventDefault(); exportFile("json"); });
+      document.getElementById("btn-export-csv").addEventListener("click", e => { e.preventDefault(); exportFile("csv"); });
+      document.getElementById("btn-reset-storage").addEventListener("click", e => { e.preventDefault(); resetStorage(); });
+
+      renderTable();
+    });
+  </script>
+</body>
+</html>
